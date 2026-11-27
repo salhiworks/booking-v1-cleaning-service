@@ -88,28 +88,32 @@ export function useAdminAuth(): UseAdminAuthResult {
 
     init();
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      if (!mounted) return;
-      setSession(newSession);
-
-      if (event === 'SIGNED_OUT' || !newSession) {
-        setUser(null);
-        setState('signed-out');
-        checkedFor.current = null;
-        return;
-      }
-
-      const currentUser = newSession.user;
-      setUser(currentUser);
-
-      // Avoid re-checking on token refresh for the same user (keeps dashboard available).
-      if (event === 'TOKEN_REFRESHED' && checkedFor.current === currentUser.id) {
-        return;
-      }
-
-      setState('loading');
-      checkedFor.current = currentUser.id;
-      await verifyAdmin(currentUser);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // Supabase: never await another Supabase call inside this callback (it can
+      // deadlock the client, e.g. "Verifying access" forever). Run it right after.
+      setTimeout(async () => {
+        if (!mounted) return;
+        setSession(newSession);
+  
+        if (event === 'SIGNED_OUT' || !newSession) {
+          setUser(null);
+          setState('signed-out');
+          checkedFor.current = null;
+          return;
+        }
+  
+        const currentUser = newSession.user;
+        setUser(currentUser);
+  
+        // Avoid re-checking on token refresh for the same user (keeps dashboard available).
+        if (event === 'TOKEN_REFRESHED' && checkedFor.current === currentUser.id) {
+          return;
+        }
+  
+        setState('loading');
+        checkedFor.current = currentUser.id;
+        await verifyAdmin(currentUser);
+      }, 0);
     });
 
     return () => {
