@@ -437,7 +437,7 @@ function Step2({
     <div>
       <h3 className="display-heading text-2xl">Pick a date and time</h3>
       <p className="mt-1 text-sm text-ink-500">
-        Only available dates and time slots are shown. Times reflect your local timezone.
+        Only available dates and time slots are shown. Times are shown in the business's local time.
       </p>
 
       {notice && (
