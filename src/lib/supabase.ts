@@ -97,7 +97,7 @@ export const supabase: SupabaseClient = isSupabaseConfigured()
     })
   : createStubClient();
 
-if (!isSupabaseConfigured()) {
+if (!isSupabaseConfigured() && import.meta.env.DEV) {
   // eslint-disable-next-line no-console
   console.warn(
     '[Lumen & Bloom] Supabase env vars are missing or use placeholder values. ' +

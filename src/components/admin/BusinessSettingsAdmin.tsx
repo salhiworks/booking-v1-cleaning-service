@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Building2, Globe, Mail, MapPin, Phone, Save, Timer, Hourglass, type LucideIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../lib/businessTime';
 import { PageHeader } from './PageHeader';
 
 interface FormState {
@@ -21,7 +22,7 @@ const EMPTY: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
-  time_zone: 'America/New_York',
+  time_zone: DEFAULT_TIME_ZONE,
 };
 
 export function BusinessSettingsAdmin() {
@@ -49,7 +50,7 @@ export function BusinessSettingsAdmin() {
           business_address: data.business_address ?? '',
           slot_interval_minutes: data.slot_interval_minutes ?? 30,
           booking_notice_hours: data.booking_notice_hours ?? 2,
-          time_zone: data.time_zone ?? 'America/New_York',
+          time_zone: data.time_zone ?? DEFAULT_TIME_ZONE,
         });
       }
       setLoading(false);
@@ -67,7 +68,7 @@ export function BusinessSettingsAdmin() {
       business_address: form.business_address,
       slot_interval_minutes: Number(form.slot_interval_minutes),
       booking_notice_hours: Number(form.booking_notice_hours),
-      time_zone: form.time_zone.trim() || 'America/New_York',
+      time_zone: form.time_zone,
     };
     let res;
     if (existing) {
@@ -161,15 +162,27 @@ export function BusinessSettingsAdmin() {
                 hint="Minimum lead time before a new appointment can start."
                 disabled={loading}
               />
-              <Field
-                icon={Globe}
-                label="Time Zone"
-                value={form.time_zone}
-                onChange={(v) => setForm({ ...form, time_zone: v })}
-                placeholder="America/New_York"
-                hint="IANA time zone, e.g. America/New_York"
-                disabled={loading}
-              />
+              <div>
+                <label className="label">Time Zone</label>
+                <div className="relative">
+                  <Globe size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
+                  <select
+                    value={form.time_zone}
+                    onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
+                    disabled={loading}
+                    className="input pl-10"
+                  >
+                    {timeZoneOptions(form.time_zone).map((zone) => (
+                      <option key={zone} value={zone}>
+                        {zone}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-1.5 text-xs text-ink-500">
+                  Bookings, availability and booking notice use this time zone.
+                </div>
+              </div>
             </div>
           </Section>
 

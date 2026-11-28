@@ -6,6 +6,8 @@ import type { BlockedDate } from '../../lib/types';
 import { PageHeader } from './PageHeader';
 import { Modal } from './Modal';
 import { toDbDate } from '../../lib/availability';
+import { DEFAULT_TIME_ZONE, businessToday } from '../../lib/businessTime';
+import { useBusinessTimeZone } from '../../hooks/useBusinessTimeZone';
 
 export function BlockedDatesAdmin() {
   const [items, setItems] = useState<BlockedDate[]>([]);
@@ -13,10 +15,16 @@ export function BlockedDatesAdmin() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The picker defaults to the business's today (device date only if the time zone is invalid).
+  const timeZone = useBusinessTimeZone();
+  const today = toDbDate(timeZone ? businessToday(timeZone) : new Date());
   const [form, setForm] = useState({
-    blocked_date: toDbDate(new Date()),
+    blocked_date: toDbDate(businessToday(DEFAULT_TIME_ZONE)),
     reason: '',
   });
+  useEffect(() => {
+    if (!open) setForm((f) => ({ ...f, blocked_date: today }));
+  }, [today, open]);
 
   async function load() {
     setLoading(true);
@@ -49,7 +57,7 @@ export function BlockedDatesAdmin() {
       return;
     }
     setOpen(false);
-    setForm({ blocked_date: toDbDate(new Date()), reason: '' });
+    setForm({ blocked_date: today, reason: '' });
     await load();
   }
 

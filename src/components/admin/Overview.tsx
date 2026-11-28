@@ -14,11 +14,14 @@ import type { Appointment, Service } from '../../lib/types';
 import { PageHeader } from './PageHeader';
 import { StatusBadge } from './StatusBadge';
 import { formatCurrency } from '../../lib/availability';
+import { businessToday } from '../../lib/businessTime';
+import { useBusinessTimeZone } from '../../hooks/useBusinessTimeZone';
 
 export function Overview() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const timeZone = useBusinessTimeZone();
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +47,8 @@ export function Overview() {
   }, []);
 
   const stats = useMemo(() => {
-    const today = new Date();
+    // The business's today (device date only if the stored time zone is invalid).
+    const today = timeZone ? businessToday(timeZone) : new Date();
     today.setHours(0, 0, 0, 0);
     const upcoming = appointments.filter((a) => {
       const d = parseISO(a.appointment_date);
@@ -55,7 +59,7 @@ export function Overview() {
     const revenue = completed.reduce((acc, a) => acc + (a.service?.price ?? 0), 0);
     const activeServices = services.filter((s) => s.is_active).length;
     return { upcoming, pending, completed, revenue, activeServices };
-  }, [appointments, services]);
+  }, [appointments, services, timeZone]);
 
   return (
     <div className="space-y-8">

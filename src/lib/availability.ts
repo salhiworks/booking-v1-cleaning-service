@@ -45,8 +45,10 @@ export function generateTimeSlots(params: {
   blocked: BlockedDate[];
   appointments: BookedSlot[];
   settings: BusinessSettings | null;
+  /** The business time zone (see businessTime.ts resolveTimeZone). */
+  timeZone: string;
 }): TimeSlot[] {
-  const { date, service, hours, blocked, appointments, settings } = params;
+  const { date, service, hours, blocked, appointments, settings, timeZone } = params;
 
   if (!date || !service) return [];
 
@@ -65,7 +67,7 @@ export function generateTimeSlots(params: {
   const dayEnd = parseTimeOnDate(date, dayHours.end_time);
 
   // "Now" on the business clock (settings.time_zone), never the visitor's.
-  const now = businessNow(settings?.time_zone);
+  const now = businessNow(timeZone);
   const earliest = new Date(now.getTime() + noticeHours * 60 * 60 * 1000);
 
   const slots: TimeSlot[] = [];
@@ -107,7 +109,7 @@ export function isDateBookable(params: {
   date: Date;
   hours: BusinessHours[];
   blocked: BlockedDate[];
-  timeZone?: string;
+  timeZone: string;
 }): boolean {
   const { date, hours, blocked, timeZone } = params;
   const today = businessToday(timeZone);

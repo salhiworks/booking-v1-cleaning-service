@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import {
   ArrowLeft,
@@ -32,7 +32,7 @@ import {
   toDbTime,
 } from '../../lib/availability';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { businessNow, businessToday } from '../../lib/businessTime';
+import { DEFAULT_TIME_ZONE, businessToday, resolveTimeZone } from '../../lib/businessTime';
 import { cn } from '../../lib/cn';
 import { getServiceImage } from '../../lib/images';
 
@@ -44,6 +44,9 @@ interface BookingProps {
   blockedDates: BlockedDate[];
   settings: BusinessSettings | null;
   onSuccess: (data: SuccessData) => void;
+  /** The public catalog/settings could not be loaded (never replaced by demo data). */
+  loadError?: boolean;
+  onRetryLoad?: () => void;
 }
 
 export interface SuccessData {
@@ -66,10 +69,14 @@ export function Booking({
   blockedDates,
   settings,
   onSuccess,
+  loadError,
+  onRetryLoad,
 }: BookingProps) {
+  // The business's time zone; null = booking shows a setup message instead of times.
+  const timeZone = resolveTimeZone(settings);
   const [step, setStep] = useState<Step>(1);
   const [monthAnchor, setMonthAnchor] = useState<Date>(() => {
-    const d = businessNow(settings?.time_zone);
+    const d = businessToday(timeZone ?? DEFAULT_TIME_ZONE);
     d.setDate(1);
     return d;
   });
@@ -78,6 +85,8 @@ export function Booking({
   const [appointmentsForDate, setAppointmentsForDate] = useState<BookedSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [busyVersion, setBusyVersion] = useState(0);
+  // "ready" only once busy times have loaded: an error never means "all free".
+  const [busyState, setBusyState] = useState<'ready' | 'missing' | 'error'>('ready');
 
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', notes: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -93,6 +102,13 @@ export function Booking({
     setSelectedSlot(null);
   }, [selectedDate]);
 
+  // The calendar opens on the business's current month once its settings are known.
+  useEffect(() => {
+    const d = businessToday(timeZone ?? DEFAULT_TIME_ZONE);
+    d.setDate(1);
+    setMonthAnchor(d);
+  }, [timeZone]);
+
   // Fetch busy times (no personal data) to compute availability for the chosen date.
   // Visitors cannot read appointments; get_booked_slots returns pending and confirmed times.
   useEffect(() => {
@@ -101,16 +117,18 @@ export function Booking({
       // Demo mode has no bookings to check.
       if (!selectedDate || !isSupabaseConfigured()) {
         setAppointmentsForDate([]);
+        setBusyState('ready');
         return;
       }
       setLoadingSlots(true);
+      setBusyState('ready');
       const dateStr = toDbDate(selectedDate);
       const { data, error: e } = await supabase.rpc('get_booked_slots', { p_from: dateStr, p_to: dateStr });
       if (!cancelled) {
         if (e) {
-          // Continue with no busy times: the database is the final check on insert.
-          console.warn('Could not load booked times:', e.message);
+          // Never show "all free" when busy times are unknown.
           setAppointmentsForDate([]);
+          setBusyState(e.code === 'PGRST202' || e.code === '42883' ? 'missing' : 'error');
         } else {
           setAppointmentsForDate(
             ((data ?? []) as BookedSlot[]).map((row) => ({
@@ -130,7 +148,7 @@ export function Booking({
   }, [selectedDate, busyVersion]);
 
   const slots = useMemo(() => {
-    if (!selectedDate || !selectedService) return [];
+    if (!selectedDate || !selectedService || !timeZone || busyState !== 'ready') return [];
     return generateTimeSlots({
       date: selectedDate,
       service: selectedService,
@@ -138,8 +156,31 @@ export function Booking({
       blocked: blockedDates,
       appointments: appointmentsForDate,
       settings,
+      timeZone,
     });
-  }, [selectedDate, selectedService, businessHours, blockedDates, appointmentsForDate, settings]);
+  }, [selectedDate, selectedService, businessHours, blockedDates, appointmentsForDate, settings, timeZone, busyState]);
+
+  // Shown instead of the time slots when they can't be trusted.
+  const slotsNotice: ReactNode = !timeZone ? (
+    <BookingNotice
+      title="Online booking isn't set up yet."
+      detail={
+        settings?.time_zone === undefined
+          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          : 'Site owner: choose your business time zone in the dashboard Settings.'
+      }
+    />
+  ) : busyState === 'missing' ? (
+    <BookingNotice
+      title="Online booking isn't set up yet."
+      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+    />
+  ) : busyState === 'error' ? (
+    <BookingNotice
+      title="We couldn't load the available times. Please try again."
+      onRetry={() => setBusyVersion((v) => v + 1)}
+    />
+  ) : null;
 
   function next() {
     setError(null);
@@ -220,14 +261,20 @@ export function Booking({
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="card overflow-hidden">
               <div className="p-6 sm:p-8">
-                {step === 1 && (
+                {loadError && (
+                  <BookingNotice
+                    title="We couldn't load the available times. Please try again."
+                    onRetry={onRetryLoad}
+                  />
+                )}
+                {!loadError && step === 1 && (
                   <Step1
                     services={activeServices}
                     selected={selectedService}
                     onSelect={setSelectedService}
                   />
                 )}
-                {step === 2 && (
+                {!loadError && step === 2 && (
                   <Step2
                     monthAnchor={monthAnchor}
                     setMonthAnchor={setMonthAnchor}
@@ -239,11 +286,12 @@ export function Booking({
                     blocked={blockedDates}
                     slots={slots}
                     loadingSlots={loadingSlots}
-                    timeZone={settings?.time_zone}
+                    timeZone={timeZone ?? DEFAULT_TIME_ZONE}
                     notice={error}
+                    slotsNotice={slotsNotice}
                   />
                 )}
-                {step === 3 && (
+                {!loadError && step === 3 && (
                   <Step3 form={form} setForm={setForm} error={error} />
                 )}
               </div>
@@ -403,6 +451,29 @@ function Step1({
   );
 }
 
+/* Setup or loading problem, shown where the time slots (or the booking flow) would be. */
+function BookingNotice({
+  title,
+  detail,
+  onRetry,
+}: {
+  title: string;
+  detail?: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-ink-200 p-8 text-center">
+      <div className="text-sm font-medium text-ink-900">{title}</div>
+      {detail && <div className="mt-1 text-xs text-ink-500">{detail}</div>}
+      {onRetry && (
+        <button onClick={onRetry} className="btn-primary mt-4">
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Step2({
   monthAnchor,
   setMonthAnchor,
@@ -416,6 +487,7 @@ function Step2({
   loadingSlots,
   timeZone,
   notice,
+  slotsNotice,
 }: {
   monthAnchor: Date;
   setMonthAnchor: (d: Date) => void;
@@ -427,8 +499,9 @@ function Step2({
   blocked: BlockedDate[];
   slots: TimeSlot[];
   loadingSlots: boolean;
-  timeZone?: string;
+  timeZone: string;
   notice?: string | null;
+  slotsNotice: ReactNode;
 }) {
   const grid = useMemo(() => buildMonthGrid(monthAnchor), [monthAnchor]);
   const today = businessToday(timeZone);
@@ -523,7 +596,9 @@ function Step2({
             </div>
           </div>
 
-          {!selectedDate ? (
+          {slotsNotice ? (
+            <div className="mt-6">{slotsNotice}</div>
+          ) : !selectedDate ? (
             <div className="mt-6 rounded-xl border border-dashed border-ink-200 p-8 text-center text-sm text-ink-500">
               Choose a date to see available cleaning times.
             </div>

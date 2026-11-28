@@ -26,6 +26,8 @@ export default function PublicSite() {
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([]);
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
 
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [success, setSuccess] = useState<SuccessData | null>(null);
@@ -47,6 +49,7 @@ export default function PublicSite() {
 
     async function load() {
       setLoading(true);
+      setLoadError(false);
       const [svc, hrs, blk, set] = await Promise.all([
         supabase.from('services').select('*').order('price', { ascending: true }),
         supabase.from('business_hours').select('*').order('weekday', { ascending: true }),
@@ -54,6 +57,12 @@ export default function PublicSite() {
         supabase.from('business_settings').select('*').limit(1).maybeSingle(),
       ]);
       if (cancelled) return;
+      if (svc.error || hrs.error || blk.error || set.error) {
+        // Never fall back to demo data on a live site.
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       setServices((svc.data ?? []) as Service[]);
       setBusinessHours((hrs.data ?? []) as BusinessHours[]);
       setBlockedDates((blk.data ?? []) as BlockedDate[]);
@@ -64,7 +73,7 @@ export default function PublicSite() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const scrollToBooking = () => {
     const el = document.getElementById('booking');
@@ -108,6 +117,8 @@ export default function PublicSite() {
           businessHours={businessHours}
           blockedDates={blockedDates}
           settings={settings}
+          loadError={loadError}
+          onRetryLoad={() => setReload((n) => n + 1)}
           onSuccess={(data) => {
             setSuccess(data);
             window.scrollTo({ top: 0, behavior: 'smooth' });
