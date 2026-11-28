@@ -1,12 +1,13 @@
 import { format } from 'date-fns';
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHours,
   BusinessSettings,
   Service,
   TimeSlot,
 } from './types';
+import { businessNow, businessToday } from './businessTime';
 
 function parseTimeOnDate(date: Date, time: string): Date {
   const [hh, mm, ss] = time.split(':');
@@ -42,7 +43,7 @@ export function generateTimeSlots(params: {
   service: Service;
   hours: BusinessHours[];
   blocked: BlockedDate[];
-  appointments: Appointment[];
+  appointments: BookedSlot[];
   settings: BusinessSettings | null;
 }): TimeSlot[] {
   const { date, service, hours, blocked, appointments, settings } = params;
@@ -63,7 +64,8 @@ export function generateTimeSlots(params: {
   const dayStart = parseTimeOnDate(date, dayHours.start_time);
   const dayEnd = parseTimeOnDate(date, dayHours.end_time);
 
-  const now = new Date();
+  // "Now" on the business clock (settings.time_zone), never the visitor's.
+  const now = businessNow(settings?.time_zone);
   const earliest = new Date(now.getTime() + noticeHours * 60 * 60 * 1000);
 
   const slots: TimeSlot[] = [];
@@ -105,10 +107,10 @@ export function isDateBookable(params: {
   date: Date;
   hours: BusinessHours[];
   blocked: BlockedDate[];
+  timeZone?: string;
 }): boolean {
-  const { date, hours, blocked } = params;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const { date, hours, blocked, timeZone } = params;
+  const today = businessToday(timeZone);
   if (date < today) return false;
 
   const weekday = date.getDay();

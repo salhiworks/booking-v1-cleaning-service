@@ -25,6 +25,14 @@ export interface Appointment {
   service?: Service;
 }
 
+/** A busy time from get_booked_slots (pending and confirmed bookings only, no personal data). */
+export interface BookedSlot {
+  appointment_date: string;
+  start_time: string;
+  end_time: string;
+  status?: AppointmentStatus;
+}
+
 export interface BusinessHours {
   id: string;
   weekday: number;
@@ -48,6 +56,7 @@ export interface BusinessSettings {
   business_address: string;
   slot_interval_minutes: number;
   booking_notice_hours: number;
+  time_zone?: string;
   created_at: string;
 }
 

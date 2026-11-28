@@ -14,8 +14,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHours,
   BusinessSettings,
   Service,
@@ -31,7 +31,8 @@ import {
   toDbDate,
   toDbTime,
 } from '../../lib/availability';
-import { supabase } from '../../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { businessNow, businessToday } from '../../lib/businessTime';
 import { cn } from '../../lib/cn';
 import { getServiceImage } from '../../lib/images';
 
@@ -68,14 +69,15 @@ export function Booking({
 }: BookingProps) {
   const [step, setStep] = useState<Step>(1);
   const [monthAnchor, setMonthAnchor] = useState<Date>(() => {
-    const d = new Date();
+    const d = businessNow(settings?.time_zone);
     d.setDate(1);
     return d;
   });
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
-  const [appointmentsForDate, setAppointmentsForDate] = useState<Appointment[]>([]);
+  const [appointmentsForDate, setAppointmentsForDate] = useState<BookedSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const [busyVersion, setBusyVersion] = useState(0);
 
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', notes: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -91,26 +93,32 @@ export function Booking({
     setSelectedSlot(null);
   }, [selectedDate]);
 
-  // Fetch appointments to compute availability for the chosen date
+  // Fetch busy times (no personal data) to compute availability for the chosen date.
+  // Visitors cannot read appointments; get_booked_slots returns pending and confirmed times.
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (!selectedDate) {
+      // Demo mode has no bookings to check.
+      if (!selectedDate || !isSupabaseConfigured()) {
         setAppointmentsForDate([]);
         return;
       }
       setLoadingSlots(true);
       const dateStr = toDbDate(selectedDate);
-      const { data, error: e } = await supabase
-        .from('appointments')
-        .select('id, appointment_date, start_time, end_time, status, service_id')
-        .eq('appointment_date', dateStr);
+      const { data, error: e } = await supabase.rpc('get_booked_slots', { p_from: dateStr, p_to: dateStr });
       if (!cancelled) {
         if (e) {
-          // If RLS blocks reads on public, slots fall back to working hours only.
+          // Continue with no busy times: the database is the final check on insert.
+          console.warn('Could not load booked times:', e.message);
           setAppointmentsForDate([]);
         } else {
-          setAppointmentsForDate((data ?? []) as unknown as Appointment[]);
+          setAppointmentsForDate(
+            ((data ?? []) as BookedSlot[]).map((row) => ({
+              appointment_date: row.appointment_date,
+              start_time: row.start_time,
+              end_time: row.end_time,
+            }))
+          );
         }
         setLoadingSlots(false);
       }
@@ -119,7 +127,7 @@ export function Booking({
     return () => {
       cancelled = true;
     };
-  }, [selectedDate]);
+  }, [selectedDate, busyVersion]);
 
   const slots = useMemo(() => {
     if (!selectedDate || !selectedService) return [];
@@ -134,10 +142,12 @@ export function Booking({
   }, [selectedDate, selectedService, businessHours, blockedDates, appointmentsForDate, settings]);
 
   function next() {
+    setError(null);
     if (step === 1 && selectedService) setStep(2);
     else if (step === 2 && selectedDate && selectedSlot) setStep(3);
   }
   function prev() {
+    setError(null);
     if (step === 3) setStep(2);
     else if (step === 2) setStep(1);
   }
@@ -168,7 +178,15 @@ export function Booking({
     setSubmitting(false);
 
     if (insertErr) {
-      setError(insertErr.message || 'Something went wrong. Please try again.');
+      if (insertErr.code === '23P01') {
+        // Someone booked this time first: refresh busy times, back to time selection, keep the details.
+        setError(insertErr.message || 'That time was just booked. Please choose another time.');
+        setSelectedSlot(null);
+        setBusyVersion((v) => v + 1);
+        setStep(2);
+      } else {
+        setError(insertErr.message || 'Something went wrong. Please try again.');
+      }
       return;
     }
 
@@ -221,6 +239,8 @@ export function Booking({
                     blocked={blockedDates}
                     slots={slots}
                     loadingSlots={loadingSlots}
+                    timeZone={settings?.time_zone}
+                    notice={error}
                   />
                 )}
                 {step === 3 && (
@@ -394,6 +414,8 @@ function Step2({
   blocked,
   slots,
   loadingSlots,
+  timeZone,
+  notice,
 }: {
   monthAnchor: Date;
   setMonthAnchor: (d: Date) => void;
@@ -405,10 +427,11 @@ function Step2({
   blocked: BlockedDate[];
   slots: TimeSlot[];
   loadingSlots: boolean;
+  timeZone?: string;
+  notice?: string | null;
 }) {
   const grid = useMemo(() => buildMonthGrid(monthAnchor), [monthAnchor]);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = businessToday(timeZone);
 
   return (
     <div>
@@ -416,6 +439,12 @@ function Step2({
       <p className="mt-1 text-sm text-ink-500">
         Only available dates and time slots are shown. Times reflect your local timezone.
       </p>
+
+      {notice && (
+        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {notice}
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-2xl border border-ink-100 bg-white p-5">
@@ -459,9 +488,9 @@ function Step2({
             {grid.map((d, i) => {
               const inMonth = d.getMonth() === monthAnchor.getMonth();
               const past = d < today;
-              const bookable = !past && inMonth && isDateBookable({ date: d, hours, blocked });
+              const bookable = !past && inMonth && isDateBookable({ date: d, hours, blocked, timeZone });
               const isSelected = selectedDate && isSameYMD(d, selectedDate);
-              const isToday = isSameYMD(d, new Date());
+              const isToday = isSameYMD(d, today);
 
               return (
                 <button

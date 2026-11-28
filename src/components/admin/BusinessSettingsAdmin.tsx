@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Mail, MapPin, Phone, Save, Timer, Hourglass, type LucideIcon } from 'lucide-react';
+import { Building2, Globe, Mail, MapPin, Phone, Save, Timer, Hourglass, type LucideIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
 import { PageHeader } from './PageHeader';
@@ -11,6 +11,7 @@ interface FormState {
   business_address: string;
   slot_interval_minutes: number;
   booking_notice_hours: number;
+  time_zone: string;
 }
 
 const EMPTY: FormState = {
@@ -20,6 +21,7 @@ const EMPTY: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: 'America/New_York',
 };
 
 export function BusinessSettingsAdmin() {
@@ -47,6 +49,7 @@ export function BusinessSettingsAdmin() {
           business_address: data.business_address ?? '',
           slot_interval_minutes: data.slot_interval_minutes ?? 30,
           booking_notice_hours: data.booking_notice_hours ?? 2,
+          time_zone: data.time_zone ?? 'America/New_York',
         });
       }
       setLoading(false);
@@ -64,6 +67,7 @@ export function BusinessSettingsAdmin() {
       business_address: form.business_address,
       slot_interval_minutes: Number(form.slot_interval_minutes),
       booking_notice_hours: Number(form.booking_notice_hours),
+      time_zone: form.time_zone.trim() || 'America/New_York',
     };
     let res;
     if (existing) {
@@ -155,6 +159,15 @@ export function BusinessSettingsAdmin() {
                   setForm({ ...form, booking_notice_hours: parseInt(v || '0', 10) })
                 }
                 hint="Minimum lead time before a new appointment can start."
+                disabled={loading}
+              />
+              <Field
+                icon={Globe}
+                label="Time Zone"
+                value={form.time_zone}
+                onChange={(v) => setForm({ ...form, time_zone: v })}
+                placeholder="America/New_York"
+                hint="IANA time zone, e.g. America/New_York"
                 disabled={loading}
               />
             </div>
