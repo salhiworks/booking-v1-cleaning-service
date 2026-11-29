@@ -139,8 +139,9 @@ export function BlockedDatesAdmin() {
       >
         <div className="space-y-4">
           <div>
-            <label className="label">Date</label>
+            <label className="label" htmlFor="blocked-date">Date</label>
             <input
+              id="blocked-date"
               type="date"
               value={form.blocked_date}
               onChange={(e) => setForm({ ...form, blocked_date: e.target.value })}
@@ -148,8 +149,9 @@ export function BlockedDatesAdmin() {
             />
           </div>
           <div>
-            <label className="label">Reason (optional)</label>
+            <label className="label" htmlFor="blocked-reason">Reason (optional)</label>
             <input
+              id="blocked-reason"
               type="text"
               value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })}

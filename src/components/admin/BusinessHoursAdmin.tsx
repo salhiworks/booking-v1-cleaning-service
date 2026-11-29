@@ -126,8 +126,9 @@ export function BusinessHoursAdmin() {
               >
                 <div className="font-medium text-ink-900">{WEEKDAYS[r.weekday]}</div>
                 <div>
-                  <label className="label">Opens</label>
+                  <label className="label" htmlFor={`hours-${r.weekday}-opens`}>Opens</label>
                   <input
+                    id={`hours-${r.weekday}-opens`}
                     type="time"
                     disabled={!r.is_open}
                     value={timeToInput(r.start_time)}
@@ -138,8 +139,9 @@ export function BusinessHoursAdmin() {
                   />
                 </div>
                 <div>
-                  <label className="label">Closes</label>
+                  <label className="label" htmlFor={`hours-${r.weekday}-closes`}>Closes</label>
                   <input
+                    id={`hours-${r.weekday}-closes`}
                     type="time"
                     disabled={!r.is_open}
                     value={timeToInput(r.end_time)}

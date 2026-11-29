@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Building2, Globe, Mail, MapPin, Phone, Save, Timer, Hourglass, type LucideIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
@@ -185,10 +185,11 @@ export function BusinessSettingsAdmin() {
                 disabled={loading}
               />
               <div>
-                <label className="label">Time Zone</label>
+                <label className="label" htmlFor="settings-time-zone">Time Zone</label>
                 <div className="relative">
                   <Globe size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
                   <select
+                    id="settings-time-zone"
                     value={form.time_zone}
                     onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
                     disabled={loading}
@@ -222,12 +223,12 @@ export function BusinessSettingsAdmin() {
           </Section>
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
               {error}
             </div>
           )}
           {savedAt && !error && (
-            <div className="text-xs text-mint-700">
+            <div role="status" className="text-xs text-mint-700">
               Saved · {savedAt.toLocaleTimeString()}
             </div>
           )}
@@ -282,12 +283,14 @@ function Field({
   hint?: string;
   disabled?: boolean;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label">{label}</label>
+      <label className="label" htmlFor={id}>{label}</label>
       <div className="relative">
         <Icon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
