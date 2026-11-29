@@ -322,7 +322,7 @@ export function Booking({
                   </button>
                 ) : (
                   <button onClick={submit} disabled={submitting} className="btn-brand">
-                    {submitting ? 'Booking…' : 'Confirm booking'}
+                    {submitting ? 'Sending request…' : 'Request booking'}
                     {!submitting && <Check size={14} />}
                   </button>
                 )}
