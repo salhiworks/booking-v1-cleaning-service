@@ -81,6 +81,7 @@ export function Sidebar({ user, onSignOut }: SidebarProps) {
           <button
             onClick={onSignOut}
             title="Sign out"
+            aria-label="Sign out"
             className="rounded-full p-2 text-ink-500 hover:bg-white hover:text-ink-900"
           >
             <LogOut size={14} />

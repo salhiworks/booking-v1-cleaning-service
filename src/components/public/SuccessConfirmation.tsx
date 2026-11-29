@@ -29,9 +29,9 @@ export function SuccessConfirmation({ data, settings, onBookAnother }: Props) {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mint-500 shadow-lift">
                   <CheckCircle2 size={24} />
                 </span>
-                <div>
-                  <div className="text-xs uppercase tracking-widest opacity-80">Appointment received</div>
-                  <div className="font-display text-2xl">Your cleaning is booked.</div>
+                <div role="status">
+                  <div className="text-xs uppercase tracking-widest opacity-80">Cleaning request received</div>
+                  <div className="font-display text-2xl">Your request is pending confirmation.</div>
                 </div>
               </div>
             </div>
@@ -39,7 +39,7 @@ export function SuccessConfirmation({ data, settings, onBookAnother }: Props) {
             <div className="p-8">
               <p className="text-base text-ink-600">
                 Thanks, <span className="font-semibold text-ink-900">{data.full_name}</span>! Our team
-                received your appointment request. You'll get a confirmation by email shortly. We'll
+                received your appointment request and will confirm it by email shortly. We'll
                 reach out if anything needs adjusting.
               </p>
 

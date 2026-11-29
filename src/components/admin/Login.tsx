@@ -38,10 +38,11 @@ export function Login() {
 
           <form className="mt-8 space-y-5" onSubmit={onSubmit}>
             <div>
-              <label className="label">Email</label>
+              <label className="label" htmlFor="admin-email">Email</label>
               <div className="relative">
                 <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
                 <input
+                  id="admin-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -52,10 +53,11 @@ export function Login() {
               </div>
             </div>
             <div>
-              <label className="label">Password</label>
+              <label className="label" htmlFor="admin-password">Password</label>
               <div className="relative">
                 <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
                 <input
+                  id="admin-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -67,7 +69,7 @@ export function Login() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 {error}
               </div>
             )}

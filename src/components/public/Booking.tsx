@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import {
   ArrowLeft,
@@ -44,8 +44,8 @@ interface BookingProps {
   blockedDates: BlockedDate[];
   settings: BusinessSettings | null;
   onSuccess: (data: SuccessData) => void;
-  /** The public catalog/settings could not be loaded (never replaced by demo data). */
-  loadError?: boolean;
+  /** The public catalog/settings could not be loaded (never replaced by demo data); "missing" = no tables yet. */
+  loadError?: false | 'missing' | 'error';
   onRetryLoad?: () => void;
 }
 
@@ -163,18 +163,15 @@ export function Booking({
   // Shown instead of the time slots when they can't be trusted.
   const slotsNotice: ReactNode = !timeZone ? (
     <BookingNotice
-      title="Online booking isn't set up yet."
+      title={settings?.time_zone === undefined ? DATABASE_UPDATE_TITLE : "Online booking isn't set up yet."}
       detail={
         settings?.time_zone === undefined
-          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          ? DATABASE_UPDATE_DETAIL
           : 'Site owner: choose your business time zone in the dashboard Settings.'
       }
     />
   ) : busyState === 'missing' ? (
-    <BookingNotice
-      title="Online booking isn't set up yet."
-      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
-    />
+    <BookingNotice title={DATABASE_UPDATE_TITLE} detail={DATABASE_UPDATE_DETAIL} />
   ) : busyState === 'error' ? (
     <BookingNotice
       title="We couldn't load the available times. Please try again."
@@ -261,7 +258,13 @@ export function Booking({
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="card overflow-hidden">
               <div className="p-6 sm:p-8">
-                {loadError && (
+                {loadError === 'missing' && (
+                  <BookingNotice
+                    title="Online booking isn't set up yet."
+                    detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+                  />
+                )}
+                {loadError === 'error' && (
                   <BookingNotice
                     title="We couldn't load the available times. Please try again."
                     onRetry={onRetryLoad}
@@ -451,6 +454,11 @@ function Step1({
   );
 }
 
+/* An existing database created with an earlier version of the guide's SQL. */
+const DATABASE_UPDATE_TITLE = 'Online booking needs a database update.';
+const DATABASE_UPDATE_DETAIL =
+  'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.';
+
 /* Setup or loading problem, shown where the time slots (or the booking flow) would be. */
 function BookingNotice({
   title,
@@ -514,7 +522,7 @@ function Step2({
       </p>
 
       {notice && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {notice}
         </div>
       )}
@@ -682,8 +690,9 @@ function Step3({
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="label">Notes for your cleaning team (optional)</label>
+          <label className="label" htmlFor="booking-notes">Notes for your cleaning team (optional)</label>
           <textarea
+            id="booking-notes"
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
             placeholder="Pets, entry instructions, areas to focus on…"
@@ -694,7 +703,7 @@ function Step3({
       </div>
 
       {error && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {error}
         </div>
       )}
@@ -717,12 +726,14 @@ function Field({
   type?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label">{label}</label>
+      <label className="label" htmlFor={id}>{label}</label>
       <div className="relative">
         <Icon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
