@@ -88,7 +88,7 @@ export function Login() {
       <div className="relative hidden lg:block">
         <img
           src={IMG.aboutTeam}
-          alt="Bright clean home interior"
+          alt="Gloved hands cleaning a desk with spray and a cloth"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-tr from-ink-900/60 via-ink-900/20 to-transparent" />

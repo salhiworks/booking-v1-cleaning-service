@@ -33,7 +33,7 @@ export function About() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
               <img
                 src={IMG.aboutTeam}
-                alt="Professional cleaning team preparing supplies"
+                alt="Gloved hands cleaning a desk with spray and a cloth"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900/20 via-transparent to-transparent" />
