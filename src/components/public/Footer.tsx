@@ -77,9 +77,9 @@ export function Footer({ settings, onBookClick }: FooterProps) {
         <div className="mt-16 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-ink-400 sm:flex-row sm:items-center sm:justify-between">
           <div>© {year} {settings?.business_name ?? 'Lumen & Bloom'}. All rights reserved.</div>
           <div className="flex items-center gap-6">
-            <span>Insured & bonded</span>
+            <span>Online booking</span>
             <span>Eco-friendly</span>
-            <span>Satisfaction guarantee</span>
+            <span>Homes & offices</span>
           </div>
         </div>
       </div>

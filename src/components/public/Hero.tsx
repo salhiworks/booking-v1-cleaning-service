@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { IMG } from '../../lib/images';
 
 interface HeroProps {
@@ -21,7 +21,7 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
         <div className="lg:col-span-6 animate-slide-up">
           <div className="eyebrow">
             <Sparkles size={12} className="text-brand-600" />
-            Vetted cleaners · Eco-friendly · Insured
+            Homes · Offices · Online booking
           </div>
 
           <h1 className="display-heading mt-5 text-5xl sm:text-6xl lg:text-7xl text-balance leading-[1.02]">
@@ -33,9 +33,9 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600 text-pretty">
-            {businessName ?? 'Lumen & Bloom'} is a premium cleaning company built around trust, detail
-            and care. Book a fresh, spotless home in minutes — handled by a vetted, trained cleaning
-            team you'll love welcoming back.
+            {businessName ?? 'Lumen & Bloom'} is a cleaning company built around detail and care.
+            Choose a service, pick a time that suits you, and tell us what matters most — we take it
+            from there.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -61,20 +61,16 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
                 ))}
               </div>
               <div className="text-sm">
-                <div className="flex items-center gap-1 text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={12} fill="currentColor" stroke="none" />
-                  ))}
-                </div>
-                <div className="text-xs text-ink-500">Loved by 2,400+ households</div>
+                <div className="text-ink-900 font-medium">Book online</div>
+                <div className="text-xs text-ink-500">Pick a day and time that suits you</div>
               </div>
             </div>
 
             <div className="h-8 w-px bg-ink-200 hidden sm:block" />
 
             <div className="text-sm">
-              <div className="text-ink-900 font-medium">100% satisfaction</div>
-              <div className="text-xs text-ink-500">Or we'll re-clean it free.</div>
+              <div className="text-ink-900 font-medium">Your checklist</div>
+              <div className="text-xs text-ink-500">Tell us what matters most.</div>
             </div>
           </div>
         </div>
@@ -89,8 +85,8 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
             <div className="absolute inset-0 bg-gradient-to-t from-ink-900/30 via-transparent to-transparent" />
 
             <div className="absolute left-5 top-5 rounded-2xl bg-white/90 px-4 py-3 shadow-soft backdrop-blur">
-              <div className="text-xs uppercase tracking-widest text-ink-500">Next available</div>
-              <div className="text-sm font-medium text-ink-900">Tomorrow · 9:00 AM</div>
+              <div className="text-xs uppercase tracking-widest text-ink-500">Next step</div>
+              <div className="text-sm font-medium text-ink-900">Pick a time online</div>
             </div>
 
             <div className="absolute bottom-5 right-5 max-w-[220px] rounded-2xl bg-white/95 p-4 shadow-lift backdrop-blur">
@@ -99,9 +95,9 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
                 <div className="text-xs font-medium text-mint-700">Cleaner en route</div>
               </div>
               <div className="mt-2 text-sm text-ink-700">
-                "They made my apartment feel brand new."
+                Arrives with supplies, ready to start on your checklist.
               </div>
-              <div className="mt-1 text-xs text-ink-500">— Maya R., Brooklyn</div>
+              <div className="mt-1 text-xs text-ink-500">How a visit works</div>
             </div>
           </div>
 
@@ -110,8 +106,8 @@ export function Hero({ onBookClick, businessName }: HeroProps) {
           </div>
 
           <div className="absolute -right-4 top-12 hidden rounded-2xl border border-ink-100 bg-white px-4 py-3 shadow-soft sm:block">
-            <div className="text-xs text-ink-500">Trust score</div>
-            <div className="text-xl font-display font-semibold text-ink-900">4.96</div>
+            <div className="text-xs text-ink-500">Booking</div>
+            <div className="text-xl font-display font-semibold text-ink-900">Online</div>
           </div>
         </div>
       </div>

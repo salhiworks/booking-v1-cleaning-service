@@ -4,8 +4,8 @@ import { IMG } from '../../lib/images';
 const values = [
   {
     icon: ShieldCheck,
-    title: 'Vetted & insured',
-    description: 'Background-checked cleaners, fully insured, trained on premium homes.',
+    title: 'Clear checklist',
+    description: 'Tell us what matters most when you book; we work through it room by room.',
   },
   {
     icon: Leaf,
@@ -19,8 +19,8 @@ const values = [
   },
   {
     icon: HandHeart,
-    title: 'Care guarantee',
-    description: 'Not perfectly satisfied? We come back and re-clean it on us.',
+    title: 'Easy to rebook',
+    description: 'Book your next clean online whenever it suits you.',
   },
 ];
 
@@ -48,21 +48,20 @@ export function About() {
             </div>
 
             <div className="absolute -top-4 -left-4 hidden rounded-2xl bg-white p-4 shadow-lift sm:block">
-              <div className="text-3xl font-display font-semibold text-ink-900">12+ yrs</div>
-              <div className="text-xs uppercase tracking-widest text-ink-500">Of meticulous cleaning</div>
+              <div className="text-3xl font-display font-semibold text-ink-900">Room by room</div>
+              <div className="text-xs uppercase tracking-widest text-ink-500">Detail-first cleaning</div>
             </div>
           </div>
 
           <div>
             <div className="eyebrow">About us</div>
             <h2 className="display-heading mt-4 text-4xl sm:text-5xl text-balance">
-              A premium cleaning team you'll trust with your home.
+              A cleaning team that cares about the details.
             </h2>
             <p className="mt-5 text-base leading-relaxed text-ink-600 text-pretty">
               We built our cleaning company around one quiet promise: come home to something better
-              than you left. Every member of our team is hand-picked, trained on our 38-point service
-              standard, and fully insured — so the only thing you'll notice is how good your space
-              feels.
+              than you left. Every visit follows the same checklist, and you can tell us what matters
+              most when you book — so the only thing you'll notice is how good your space feels.
             </p>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2">

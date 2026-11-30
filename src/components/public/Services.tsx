@@ -23,7 +23,7 @@ export function Services({ services, loading, onSelectService }: ServicesProps) 
             </h2>
             <p className="mt-4 text-base text-ink-600 text-pretty">
               From a quick refresh to a full post-renovation reset — choose a service, pick a time,
-              and let our trusted cleaning team take it from there.
+              and let our cleaning team take it from there.
             </p>
           </div>
           <a href="#booking" className="btn-outline self-start md:self-end">

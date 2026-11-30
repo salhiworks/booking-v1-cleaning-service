@@ -17,7 +17,7 @@ export const demoServices: Service[] = [
     id: 'demo-svc-1',
     name: 'Standard Home Cleaning',
     description:
-      'A meticulous weekly refresh. Kitchens, bathrooms, living areas, bedrooms, and floors — handled by a trained two-person cleaning team.',
+      'A meticulous weekly refresh. Kitchens, bathrooms, living areas, bedrooms, and floors — handled room by room.',
     duration_minutes: 120,
     price: 149,
     is_active: true,
