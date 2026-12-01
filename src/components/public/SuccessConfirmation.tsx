@@ -23,7 +23,7 @@ export function SuccessConfirmation({ data, settings, onBookAnother }: Props) {
         <div className="mx-auto max-w-3xl">
           <div className="card overflow-hidden animate-slide-up">
             <div className="relative h-44 overflow-hidden">
-              <img src={IMG.livingRoom} alt="Bright clean living room" className="h-full w-full object-cover" />
+              <img src={IMG.livingRoom} alt="A person mopping the floor of a bright living room" className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 to-transparent" />
               <div className="absolute left-6 bottom-6 flex items-center gap-3 text-white">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mint-500 shadow-lift">

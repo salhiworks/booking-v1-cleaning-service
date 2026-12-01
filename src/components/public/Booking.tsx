@@ -762,7 +762,7 @@ function Summary({
     <aside className="card sticky top-24 h-fit overflow-hidden">
       <div className="relative h-32 overflow-hidden">
         <img
-          src={service ? getServiceImage(service.name) : 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=600&q=80'}
+          src={service ? getServiceImage(service.name) : 'https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?auto=format&fit=crop&w=600&q=80'}
           alt=""
           className="h-full w-full object-cover"
         />

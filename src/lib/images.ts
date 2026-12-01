@@ -7,7 +7,7 @@ export const IMG = {
   heroSecondary:
     'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80',
   livingRoom:
-    'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?auto=format&fit=crop&w=1200&q=80',
   kitchen:
     'https://images.unsplash.com/photo-1556909172-54557c7e4fb7?auto=format&fit=crop&w=1200&q=80',
   bathroom:
